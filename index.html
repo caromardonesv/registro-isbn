@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#17324d">
+  <title>Registro de Biblioteca por ISBN</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <p class="eyebrow">Biblioteca escolar</p>
+      <h1>Registro de libros por ISBN</h1>
+      <p>Escanea el código de barras, revisa los datos y guárdalos en Google Sheets.</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <div class="section-title">
+        <div>
+          <h2>1. Escanear ISBN</h2>
+          <p>Permite el acceso a la cámara. También puedes escribir el ISBN manualmente.</p>
+        </div>
+        <span id="cameraStatus" class="status neutral">Cámara detenida</span>
+      </div>
+
+      <div id="reader" class="reader" aria-label="Lector de código de barras"></div>
+
+      <div class="button-row">
+        <button id="startButton" class="primary" type="button">Iniciar cámara</button>
+        <button id="stopButton" class="secondary" type="button" disabled>Detener cámara</button>
+      </div>
+
+      <div class="manual-row">
+        <label for="manualIsbn">ISBN manual</label>
+        <div class="input-action">
+          <input id="manualIsbn" inputmode="numeric" autocomplete="off"
+                 placeholder="Ej.: 9789561234567" maxlength="17">
+          <button id="searchButton" type="button">Buscar</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-title">
+        <div>
+          <h2>2. Datos del libro</h2>
+          <p>Los datos encontrados pueden corregirse antes de guardar.</p>
+        </div>
+        <span id="bookStatus" class="status neutral">Sin búsqueda</span>
+      </div>
+
+      <form id="bookForm">
+        <div class="book-layout">
+          <div class="cover-box">
+            <img id="coverPreview" alt="Portada del libro" hidden>
+            <div id="coverPlaceholder">Sin portada</div>
+          </div>
+
+          <div class="form-grid">
+            <label>ISBN
+              <input id="isbn" name="isbn" required readonly>
+            </label>
+            <label>Título
+              <input id="title" name="title" required>
+            </label>
+            <label>Autor o autora
+              <input id="author" name="author">
+            </label>
+            <label>Editorial
+              <input id="publisher" name="publisher">
+            </label>
+            <label>Año de publicación
+              <input id="publishYear" name="publishYear" inputmode="numeric">
+            </label>
+            <label>Número de páginas
+              <input id="pages" name="pages" type="number" min="1">
+            </label>
+            <label>Idioma
+              <input id="language" name="language">
+            </label>
+            <label>Categoría
+              <input id="category" name="category" placeholder="Ej.: Literatura">
+            </label>
+            <label>Ubicación
+              <input id="location" name="location" placeholder="Ej.: Estante A-2">
+            </label>
+            <label>Cantidad
+              <input id="quantity" name="quantity" type="number" min="1" value="1" required>
+            </label>
+            <label class="full-width">Observaciones
+              <textarea id="notes" name="notes" rows="3"></textarea>
+            </label>
+          </div>
+        </div>
+
+        <input id="coverUrl" name="coverUrl" type="hidden">
+
+        <div class="button-row">
+          <button id="saveButton" class="primary" type="submit" disabled>Guardar libro</button>
+          <button id="clearButton" class="secondary" type="button">Limpiar</button>
+        </div>
+      </form>
+
+      <div id="message" class="message" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="card">
+      <h2>Configuración</h2>
+      <p>Pega una sola vez la URL de implementación de Google Apps Script. Se guardará únicamente en este navegador.</p>
+      <label for="scriptUrl">URL de Apps Script</label>
+      <div class="input-action">
+        <input id="scriptUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+        <button id="saveConfigButton" type="button">Guardar URL</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-title">
+        <div>
+          <h2>Registros de esta sesión</h2>
+          <p>Esta tabla confirma los libros enviados desde el navegador actual.</p>
+        </div>
+        <button id="exportButton" class="secondary" type="button">Exportar CSV</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Hora</th>
+              <th>ISBN</th>
+              <th>Título</th>
+              <th>Autor</th>
+              <th>Cantidad</th>
+            </tr>
+          </thead>
+          <tbody id="sessionTable">
+            <tr id="emptyRow"><td colspan="5">Todavía no hay registros.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Aplicación estática para GitHub Pages · Base de datos en Google Sheets</p>
+  </footer>
+</body>
+</html>
